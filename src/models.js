@@ -520,7 +520,7 @@ function buildHero(gun, hands, cup, spoon, V) {
   const gp = R.gun = new T.Group(); up.add(gp); R.pairs = [];
   gp.add(R.gunBody = gun.root.clone()); ['slide', 'trigger', 'mag', 'supp', 'charm'].forEach(k => R.pairs.push([gun[k], R.gunBody.children[gun.root.children.indexOf(gun[k])]]));
   R.gunBody.traverse(m => { if (m.isMesh) m.castShadow = true; }); R.charm = R.pairs.find(q => q[0] === gun.charm)[1];
-  const rh = new T.Group(); gp.add(rh); rh.add(hands.rightHand.clone(), hands.index.clone());
+  const rh = R.rh = new T.Group(); gp.add(rh); rh.add(hands.rightHand.clone(), hands.index.clone());
   const lh = new T.Group(); gp.add(lh); R.pairs.push([hands.left, lh]); const lg = new T.Group(); lh.add(lg); R.pairs.push([hands.gripL, lg]); lg.add(hands.gripHand.clone());
   const ho = new T.Group(); gp.add(ho); R.pairs.push([hands.hold, ho]); ho.add(hands.holdHand.clone());
   R.snack = new T.Group(); up.add(R.snack); R.snack.add(R.mLata = cup.hand.clone(), R.mTaca = cup.maoT.clone(), R.can = cup.can.clone(), R.split = cup.split.clone()); R.snack.visible = false;
