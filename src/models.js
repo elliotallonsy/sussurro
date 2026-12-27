@@ -529,6 +529,7 @@ function buildHero(gun, hands, cup, spoon, V) {
 }
 const _r = V3();
 function ribbons(dt, t) {
+  const naoF = P.sent && !P.sentD?.moto; for (const r of hero.rib) r.mesh.visible = !naoF; if (naoF) { for (const r of hero.rib) r.p = null; return; } // sentado em carro fechado a fita não cabe
   hero.root.getWorldQuaternion(_q); const right = V3(1, 0, 0).applyQuaternion(_q), back = V3(0, 0, 1).applyQuaternion(_q), h = Math.min(dt, .033);
   for (const r of hero.rib) {
     hero.upper.localToWorld(_r.set(r.x, r.y ?? (r.n > 20 ? 30 : 42), r.z ?? (r.n > 20 ? 19 : 14.4))); if (!r.p || r.p[0].distanceTo(_r) > 1.5) { r.p = Array.from({ length: r.n }, (_, i) => _r.clone().addScaledVector(back, i * .02).add(V3(0, -i * .05, 0))); r.o = r.p.map(v => v.clone()); }
