@@ -1,0 +1,50 @@
+
+/* ============ 5c. SKINS ============ */
+const SK = { AZ: 0x182080, AZ2: 0x10155a, VM: 0xe3223a, VM2: 0xa81a2e, PT: 0x17191f, PT2: 0x252830, PELE: 0xd29188, PELE2: 0xb9766e, SH: 0x3540b8, SH2: 0x262e88, BR: 0xf3eee5, NEG: 0x0d0f13 };
+const peleM = () => fabric(9, .002, .6, .08), curva = (pts, r0, r1, c, k = .5) => pts.slice(1).map((p, i) => { const n = pts.length - 1, r = t => lerp(r0, r1, Math.pow(t, 1.25)); return cap(pts[i], p, r(i / n), r((i + 1) / n), c, i ? k : 2.6); });
+CORPO.moletom = { // menino de moletom, short e pé no chão
+  quadril({ mk, cloth, hip, R }) { R.pele = peleM(); mk([cap([-5.6, 0, 0], [5.6, 0, 0], 10, 10, SK.SH, 2), cap([0, 2, 0], [0, 7, 0], 10.4, 9.8, SK.SH, 2)], cloth, .8, hip); },
+  perna({ mk, cloth, R }, s, th, sh, ft) { const { PELE, SH, SH2 } = SK;
+    mk([cap([0, 1, 0], [s * .3, -13, 0], 9.3, 9.2, SH, 1.4)], cloth, .75, th); for (const [p, c] of [[[[8.4, 5], [9.5, 1], [9.8, -10], [10.4, -22.6]], SH], [[[10.4, -22.4], [10.75, -22.8], [10.9, -25.6], [10.5, -26]], SH2]]) lat(p, 0, 6.2832, c, th, 1, .85); mk([cap([0, -16, 0], [0, -42, 0], 7, 5.3, PELE, 1)], R.pele, .7, th);
+    mk([cap([0, 0, 0], [0, -15, 1.5], 5.3, 5.5, PELE, 2), cap([0, -15, 1.5], [0, -38, .2], 5.4, 3.7, PELE, 2), cap([0, .4, -2.2], [0, -1.6, -2.4], 3.5, 3.3, PELE, 2.4)], R.pele, .6, sh);
+    const x = i => -s * (3.7 - i * 1.95), zt = i => [-14.4, -14.9, -14, -12.7, -11][i], rt = i => [2, 1.45, 1.35, 1.25, 1.15][i];
+    mk([cap([0, 3, .4], [0, -2, 1], 3.8, 4.1, PELE, 1.6), cap([0, -6, 4.4], [0, -5.6, 1], 3.9, 4.2, PELE, 2), cap([0, -3.4, -1], [-s * .4, -7, -8.4], 4.2, 2.9, PELE, 2.4), cap([-s * 2.6, -7.4, -8.6], [s * 2.6, -7.7, -7], 2.6, 2.3, PELE, 1.8), ...[-1, 1].map(q => cap([q * 3.4, .4, .6], [q * 3.5, .4, .6], 1.3, 1.3, PELE, 1.2)), ...[0, 1, 2, 3, 4].flatMap(i => [cap([x(i) * .92, -7.8, -8.6], [x(i), -8.9 + (i ? .3 : .1), zt(i)], rt(i), rt(i) * .95, PELE, .35), box([x(i), -8.9 + rt(i) * .95, zt(i) - .5], [rt(i) * .5, .28, rt(i) * .5], .25, 0xf0c4ba, .05)])], R.pele, .4, ft);
+  },
+  tronco({ mk, cloth, up, R }) { const { PELE, VM, VM2, PT, PT2, BR, NEG } = SK;
+    mk([cap([0, 40, -.6], [0, 56, -.4], 4.9, 4.7, PELE, 1)], R.pele, .6, up);
+    mk([cap([-4.2, 6, 0], [-4.8, 20, 0], 10.4, 10.3, VM, 3, .16), cap([4.2, 6, 0], [4.8, 20, 0], 10.4, 10.3, VM, 3, .16), cap([-4.8, 20, 0], [-6.4, 34, 0], 10.3, 10.4, VM, 3), cap([4.8, 20, 0], [6.4, 34, 0], 10.3, 10.4, VM, 3), cap([-10, 40, .4], [10, 40, .4], 7, 7, VM, 3), ...par(q => [cap([q * 13.6, 41, .4], [q * 16.6, 38, .4], 6.7, 6.6, PT2, .3)]), box([0, -1.6, 0], [15, 2.5, 11], 2.2, VM2, .3), box([0, 3, 0], [14.9, 3.4, 10.9], 3, VM, 1.4)], cloth, .7, up);
+    mk([box([0, 11.4, -9.9], [8.6, 5, 1.7], 1.5, PT, .1), box([0, 16.6, -9.9], [5.6, 2.6, 1.7], 1.4, PT, 1.6), ...par(q => [cap([q * 6.6, 18.6, -11], [q * 9.4, 13.4, -10], .42, .42, PT2, .1)])], cloth, .5, up);
+    /* capuz caído: gola grossa que abre em V na frente e um saco atrás */
+    const g = t => { const c = Math.cos(t), k = (1 + c) / 2; return [Math.sin(t) * (7.2 + 2.6 * k), 46.4 - 5.4 * Math.pow(1 - k, 2) + 1.6 * k, -7.6 + 14.4 * k - 2.6 * Math.pow(1 - k, 3)]; }, N0 = 18;
+    mk([...[...Array(N0)].map((_, i) => { const a = -2.86 + i / N0 * 5.72, b = a + 5.72 / N0, r = t => 2.5 + 1.5 * (1 + Math.cos(t)) / 2; return cap(g(a), g(b), r(a), r(b), PT2, 1); }), cap([-5, 43, 9.4], [5, 43, 9.4], 5, 5, PT2, 3), cap([0, 41, 10], [0, 33.6, 11.2], 5.4, 2.6, PT2, 3)], cloth, .6, up);
+    R.cordas = [-1, 1].map(q => { const o = new T.Group(); o.position.set(q * 4.4, 38.6, -11.6); up.add(o); mk([cap([0, 0, 0], [q * .2, -14, -.5], .62, .62, BR, .1), cap([q * .2, -14, -.5], [q * .2, -16.2, -.6], .9, .9, BR, .1)], cloth, .28, o); return o; });
+  },
+  braco({ mk, cloth }, s, a, f) { const { PT, PT2 } = SK;
+    mk([cap([0, 0, 0], [0, -14, 0], 6.4, 6.1, PT2, 1.5, .12), cap([0, -14, 0], [0, -29, 0], 6.1, 5.6, PT2, 1.5, .2)], cloth, .65, a);
+    mk([cap([0, 0, 0], [0, -10, 0], 5.6, 5.7, PT2, 1.5, .22), cap([0, -10, 0], [0, -17.4, 0], 5.7, 5.2, PT2, 1.5, .24), cap([0, -18.4, 0], [0, -21.4, 0], 4.7, 4.5, PT, .4)], cloth, .55, f); }
+};
+CABECA.moletom = ({ mk, hd, cloth, R }) => { const { AZ, AZ2, PELE, PELE2, BR, NEG } = SK, c = new T.Group(); c.scale.setScalar(1.14); c.position.y = -2.6; hd.add(c);
+  mk([cap([0, 11, .2], [0, 12, .6], 10.3, 10.4, PELE, 1), cap([-2.4, 7.6, -1.2], [2.4, 7.6, -1.2], 6.7, 6.7, PELE, 1.6), ...par(q => [cap([q * 10.2, 10.6, .8], [q * 10.8, 8.6, 1], 2.1, 1.5, PELE, .7), cap([q * 11.6, 10.4, .2], [q * 11.8, 9.2, .4], .8, .7, PELE2, .3)]), cap([0, 8.9, -9.8], [0, 8.7, -9.9], .8, .8, PELE, .9)], R.pele, .5, c);
+  /* olhos, boca e pinta: desenhados numa película sobre o rosto, para piscar e mudar de humor */
+  R.face.cv.width = 1024; R.face.cv.height = 640; const a = Math.PI / 180, fm = new T.MeshStandardMaterial({ map: R.face.tex, transparent: true, roughness: .35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), pl = mesh(new T.SphereGeometry(10.62, 64, 40, (270 - 56) * a, 112 * a, 62 * a, 70 * a), fm, 0, 11, .2); pl.renderOrder = 1; c.add(pl);
+  /* cabelo em mechas grossas */
+  const m = (p, r0, r1, cor = AZ, k = .5) => curva(p, r0, r1, cor, k), cb = fabric(5, .01, .5, .15); cb.metalness = .03;
+  mk([cap([0, 13.8, 2.2], [0, 14.6, 3], 11.3, 11.2, AZ, 1), cap([0, 8, 5.2], [0, 11, 4.4], 9.6, 10.4, AZ, 2),
+    ...m([[0, 22.4, -4.4], [.2, 18.4, -9.2], [-.2, 12, -11.9]], 4.2, .5), ...m([[5, 21.4, -4], [6, 17, -8.6], [5, 11.6, -11]], 4, .5), ...m([[-5, 21.4, -4], [-6, 17, -8.6], [-5.6, 11.4, -10.9]], 4, .5), ...m([[9.4, 18, -2], [10.8, 13, -5], [9.6, 6.6, -7.2]], 3.6, .4), ...m([[-9.4, 18, -2], [-10.8, 13, -5], [-9.8, 6.2, -7]], 3.6, .4),
+    ...m([[7, 20, 1], [14, 19.6, -.4], [21, 16.6, -1.4]], 4, .4), ...m([[8, 16, 2], [14.4, 14.6, 1], [20.6, 11.2, .4]], 3.8, .4), ...m([[2, 23.6, 1], [6.6, 26.4, 0], [11.4, 26, -1]], 3.2, .4),
+    ...m([[-5, 23, 2], [-11.6, 25.6, 1], [-15.4, 24.4, .4], [-17, 26.8, 0]], 3.8, .4), ...m([[-9, 16, 3], [-14, 11.6, 2.6], [-19, 7.4, 2]], 3.8, .4), ...m([[-8.6, 9, 5], [-11.6, 3.6, 5], [-15.6, 1.6, 4.4]], 3.8, .4), ...m([[8.6, 9, 5], [11, 3.4, 5.4], [13.6, .4, 5]], 3.6, .4),
+    ...m([[-3.4, 6, 9], [-4.4, 0, 11.4], [-6.4, -3.6, 13]], 4.6, .5, AZ2), ...m([[3.4, 6, 9], [4, -.6, 11.4], [5, -4.6, 13.4]], 4.6, .5, AZ2), ...m([[0, 7, 10], [0, .6, 12.6], [-.6, -2.6, 15.4]], 4.6, .5, AZ2), ...m([[0, 18, 10], [2, 13, 15], [3, 9, 17.4]], 4.4, .5), ...m([[-5, 17, 9], [-8.4, 11.6, 13], [-10.6, 8, 14.6]], 4, .5)], cb, .42, c);
+  /* óculos redondos, curativo */
+  const ar = new T.MeshStandardMaterial({ color: NEG, roughness: .35 }), vd = new T.MeshPhysicalMaterial({ color: 0xdfeaf2, roughness: .05, transparent: true, opacity: .13, depthWrite: false }); for (const q of [-1, 1]) { const o = new T.Group(); o.position.set(q * 4.75, 9.9, -11.9); o.rotation.y = -q * .2; o.add(mesh(new T.TorusGeometry(4.05, .36, 12, 48), ar)); const v = mesh(new T.CircleGeometry(4, 40), vd); v.rotation.y = Math.PI; v.renderOrder = 2; o.add(v); c.add(o); }
+  mk([cap([-.95, 10.7, -12.2], [.95, 10.7, -12.2], .4, .4, NEG, .1), ...par(q => [cap([q * 8.7, 10.4, -11], [q * 11.4, 10.6, -5], .36, .36, NEG, .1), cap([q * 11.4, 10.6, -5], [q * 12.2, 10.8, .8], .36, .36, NEG, .1)])], cloth, .22, c);
+  mk([box([0, 8.8, -11.1], [2.4, .85, .34], .3, BR, .05), box([0, 8.8, -11.4], [.85, .87, .2], .15, 0xb5a998, .05)], cloth, .2, c);
+  R.tick = (t, ab, dt) => { const v = Math.min(1.4, P.spd / 5); R.cordas.forEach((o, i) => { o.rotation.set(-.02 + Math.max(0, -R.upper.rotation.x) * .8 + Math.abs(Math.sin(P.stride + i)) * .22 * v, 0, Math.sin(t * 1.3 + i) * .02 + Math.sin(P.stride + i * .6) * .1 * v); }); };
+};
+CARAS.moletom = (g, t, mood, ab, al) => { const W1 = 1024, H1 = 640; g.clearRect(0, 0, W1, H1); g.shadowBlur = 0; const f = (t % 4.1) < .13 || ((t + .4) % 13) < .11, doce = mood === 'doce', tu = mood === 'turbo' || ab > 0, ol = Math.sin(t * .6) > .6 ? Math.sin(t * .6) * 20 - 12 : 0;
+  for (const q of [-1, 1]) { const x = 512 + q * 222, y = 262; g.lineWidth = 15; g.strokeStyle = '#1a1014'; g.beginPath(); if (f) { g.moveTo(x - 66, y + 14); g.quadraticCurveTo(x, y + 40, x + 66, y + 14); g.stroke(); continue; } if (doce) { g.moveTo(x - 64, y + 26); g.quadraticCurveTo(x, y - 54, x + 64, y + 26); g.stroke(); continue; }
+    const h = al || tu ? 84 : 116; g.save(); g.ellipse(x, y, 96, h, 0, 0, 7); g.fillStyle = '#fbf6f0'; g.fill(); g.clip(); const ix = x + ol - q * 5; g.fillStyle = '#7d4733'; g.beginPath(); g.ellipse(ix, y + 4, 70, 92, 0, 0, 7); g.fill(); g.fillStyle = '#a2664a'; g.beginPath(); g.ellipse(ix, y + 46, 47, 38, 0, 0, 7); g.fill(); g.fillStyle = '#1c1010'; g.beginPath(); g.ellipse(ix, y + 2, 30, 42, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix + 22, y - 28, 14, 17, 0, 0, 7); g.fill(); g.restore();
+    g.beginPath(); g.ellipse(x, y, 98, h + 2, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke(); if (al) { g.beginPath(); g.moveTo(x - q * 70, y - 62); g.lineTo(x + q * 60, y - 96); g.lineWidth = 18; g.stroke(); } }
+  g.fillStyle = '#2a1518'; g.beginPath(); g.arc(518, 452, 11, 0, 7); g.fill(); g.strokeStyle = '#5c2a2c'; g.lineWidth = 12; g.beginPath(); if (doce) { g.fillStyle = '#7c2f34'; g.moveTo(462, 492); g.quadraticCurveTo(512, 500, 562, 492); g.quadraticCurveTo(512, 572, 462, 492); g.fill(); } else if (al) { g.moveTo(474, 512); g.lineTo(550, 506); } else { g.moveTo(446, 502); g.quadraticCurveTo(512, 540, 578, 502); } g.stroke(); };
+const VISUAL = { fio: { ...HEROIS[2], mod: 'moletom', skin: 'Moletom', alt: .97, sx: 16.4, resp: 1.8, inc: -.01, pele: true, luva: [SK.PELE, SK.PT2] } }; // só muda a aparência: vida, velocidade e truque são os do Fio
+const marca = s => { let h = 0x811c9dc5; for (const c of 'sussurro/' + s.trim().toUpperCase()) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; for (let i = 0; i < 5000; i++) h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0; return h.toString(36); }, LIBERA = { '2tw75g': 'fio' }; // o código não fica escrito aqui
+const vis0 = (i, sk) => (sk && VISUAL[HEROIS[i]?.id]) || HEROIS[i];
