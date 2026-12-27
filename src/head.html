@@ -86,7 +86,7 @@ h1,h2{font-weight:300;letter-spacing:-.045em;line-height:.95;margin:0 0 14px}h1{
 summary{cursor:pointer;font-weight:500;min-height:44px;line-height:44px;list-style:none}summary::after{content:" +"}[open]>summary::after{content:" –"}
 .keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 14px;font-size:14px;margin:0}.keys dt{font-weight:600}.keys dd{margin:0}
 .touch details{display:none}
-label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:center;min-height:44px}input[type=range]{width:100%;accent-color:var(--k);height:28px}label output{text-align:right}
+label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:center;min-height:44px}#conf{background:rgba(214,226,226,.93);align-items:center}#pAj:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:18px 48px}#pAj h3{font-size:16px;font-weight:600;margin:0 0 4px}#pAj label{grid-template-columns:172px 1fr 48px}#pause>div,#conf>div{width:min(880px,100%)}#sPad{margin-top:10px}@media(max-width:760px){#pAj:not([hidden]){grid-template-columns:1fr}}@media(max-width:420px){#pAj label{grid-template-columns:128px 1fr 44px}}input[type=range]{width:100%;accent-color:var(--k);height:28px}label output{text-align:right}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#cfdddd;font-weight:300;font-size:32px;z-index:9;padding:24px}
 @media(max-width:820px){#insp{justify-content:flex-end;padding-bottom:128px;background:linear-gradient(0deg,rgba(226,235,235,.97) 50%,rgba(226,235,235,.5) 62%,transparent 72%)}#insp .fic{margin:auto 0 0;width:100%}#insp p{margin-bottom:8px;font-size:15px}#insp h2{font-size:34px}.bar{margin-bottom:10px}.ctl{left:16px;right:16px;justify-content:flex-start}#menu{justify-content:flex-end;background:linear-gradient(0deg,rgba(226,235,235,.97) 52%,rgba(226,235,235,.6) 64%,transparent 74%)}#menu>div{margin:auto 0 0;width:100%}}
 @media(max-height:500px){.touch #bFire{bottom:84px}.touch #bAds{bottom:106px}.touch #bJump{bottom:38px}.touch #bDown{bottom:72px}.touch #bRel{bottom:178px}.touch #bUsa{bottom:178px}.touch #bVoa{bottom:178px}.touch #bZ{right:220px;bottom:178px}.touch #bPau{top:14px}.touch #feed{top:66px;right:300px}#qw{padding:12px 16px;gap:10px 18px}#qF button{min-height:38px}#qF{margin-bottom:10px}#menu h1{font-size:40px;margin-bottom:6px}#menu p{margin-bottom:6px}#menu .row{margin-bottom:6px}}
@@ -96,7 +96,7 @@ label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:cen
   <h1>Sussurro</h1>
   <p>Uma plataforma acima das nuvens, um menu cheio de coisas e nenhum objetivo. Crie, monte, exploda e chame os amigos.</p>
   <div id="herois" role="group" aria-label="Personagem"></div><p id="hinfo"></p>
-  <div class="row"><button class="main" id="go">Jogar</button><button id="mul">Multijogador</button><button id="ana">Analisar personagem</button></div>
+  <div class="row"><button class="main" id="go">Jogar</button><button id="mul">Multijogador</button><button id="ana">Analisar personagem</button><button id="bCf">Configurações</button></div>
   <details><summary>Controles</summary><dl class="keys"><dt>W A S D</dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt>Shift</dt><dd>correr</dd><dt>Espaço</dt><dd>pular, escalar</dd><dt>C</dt><dd>agachar, deslizar</dd><dt>F</dt><dd>voar</dd><dt>Q</dt><dd>criar objetos</dd><dt>B</dt><dd>repetir o último</dd><dt>Z</dt><dd>desfazer</dd><dt>E</dt><dd>entrar, ligar</dd><dt>1 2 3</dt><dd>trocar arma</dd><dt>Botão esq.</dt><dd>usar</dd><dt>Botão dir.</dt><dd>mirar, congelar</dd><dt>Roda</dt><dd>aproximar objeto</dd><dt>E + mouse</dt><dd>girar objeto</dd><dt>R</dt><dd>recarregar, descongelar</dd><dt>G</dt><dd>habilidade</dd><dt>4</dt><dd>beber Zumbido</dd><dt>5</dt><dd>banana split</dd><dt>T</dt><dd>examinar pistola</dd><dt>V</dt><dd>3ª pessoa</dd><dt>Esc</dt><dd>pausar</dd></dl></details>
 </div></section>
 <section class="panel" id="multi" hidden><div>
@@ -117,15 +117,29 @@ label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:cen
   <h3>Skins</h3><div class="sk"><button aria-pressed="true" id="sk0">Original</button><button disabled id="sk1">Em breve</button></div></div>
   <div class="ctl"><button id="iAnt" aria-label="Personagem anterior">‹</button><button id="iFr">Frente</button><button id="iCo">Costas</button><button id="iRo">Rosto</button><button id="iPro" aria-label="Próximo personagem">›</button><button class="main" id="iX">Voltar</button></div>
 </section>
+<section class="panel" id="conf" hidden><div>
+  <h2>Configurações</h2>
+  <div class="row"><button class="main" id="cfV">Voltar</button></div>
+</div></section>
 <section class="panel" id="pause" hidden><div>
   <h2>Pausado</h2>
   <div class="row"><button class="main" id="res1">Continuar</button><button id="rst">Voltar ao início</button><button id="quit">Menu</button></div>
-  <div class="abas" role="group" aria-label="Seções"><button id="tAj">Ajustes</button><button id="tAr">Personalizar arma</button></div>
+  <div class="abas" role="group" aria-label="Seções"><button id="tAj">Configurações</button><button id="tAr">Personalizar arma</button></div>
   <div id="pAj">
+  <div><h3>Som</h3>
+  <label>Volume geral<input id="cVol" type="range" min="0" max="1" step=".05" data-c="vol"><output></output></label>
+  <label>Armas e explosões<input type="range" min="0" max="1.5" step=".05" data-v="armas"><output></output></label>
+  <label>Passos e movimento<input type="range" min="0" max="1.5" step=".05" data-v="passos"><output></output></label>
+  <label>Habilidades e comida<input type="range" min="0" max="1.5" step=".05" data-v="hab"><output></output></label>
+  <label>Vigias<input type="range" min="0" max="1.5" step=".05" data-v="vigias"><output></output></label>
+  <label>Objetos e veículos<input type="range" min="0" max="1.5" step=".05" data-v="obj"><output></output></label>
+  <label>Vento e ambiente<input type="range" min="0" max="1.5" step=".05" data-v="amb"><output></output></label>
+  <label>Menus e avisos<input type="range" min="0" max="1.5" step=".05" data-v="ui"><output></output></label>
+  <button id="sPad">Restaurar sons</button></div>
+  <div><h3>Jogo</h3>
   <label>Sensibilidade<input id="cSens" type="range" min=".2" max="3" step=".05" data-c="sens"><output></output></label>
   <label>Campo de visão<input id="cFov" type="range" min="55" max="105" step="1" data-c="fov"><output></output></label>
-  <label>Volume<input id="cVol" type="range" min="0" max="1" step=".05" data-c="vol"><output></output></label>
-  <label>Balanço da câmera<input id="cBob" type="range" min="0" max="1" step=".05" data-c="bob"><output></output></label>
+  <label>Balanço da câmera<input id="cBob" type="range" min="0" max="1" step=".05" data-c="bob"><output></output></label></div>
   </div>
   <div id="pAr" hidden><canvas id="ofV" aria-label="Prévia da arma. Arraste para girar."></canvas>
     <div id="ofO"><h3>Chaveiro</h3><div id="ofK"></div><h3>Pinturas prontas</h3><div id="ofP"></div><h3>Pintar por parte</h3><div id="ofT"></div><div id="ofC"></div></div></div>
