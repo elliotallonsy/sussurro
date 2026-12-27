@@ -3,7 +3,7 @@ await RAPIER.init();
 const $ = id => document.getElementById(id), cv = $('view'), hud = $('ov'), hx = hud.getContext('2d');
 const store = { get() { try { return JSON.parse(localStorage.getItem('sussurro') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('sussurro', JSON.stringify(o)); } catch { } } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const cfg = Object.assign({ sens: 1, fov: 78, vol: .7, bob: calm ? 0 : 1, skin: 0, hero: 0, grama: 1 }, store.get());
+const cfg = Object.assign({ sens: 1, fov: 78, vol: .7, bob: calm ? 0 : 1, skin: 0, hero: 0, cores: null, charm: 1 }, store.get());
 const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .86; ren.autoClear = false;
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(cfg.fov, 1, .06, 1400), vs = new T.Scene(), vcam = new T.PerspectiveCamera(50, 1, .01, 5);
