@@ -724,13 +724,14 @@ let comp = null, gt = null; function aoOn() {
   if (comp.tam !== w + 'x' + h) { comp.tam = w + 'x' + h; comp.setSize(w, h); gt.setSize(w >> 1, h >> 1); } comp.render();
 }
 function draw() { ren.shadowMap.autoUpdate = false; ren.shadowMap.needsUpdate = G.test || !(qd++ & 1) || !sun.shadow.map; ren.clear(); if (cfg.ao !== 0 && QL === 0 && !G.touch) aoOn(); else ren.render(scene, cam); if (vs.visible) { ren.clearDepth(); ren.render(vs, vcam); } }
-const PR0 = pr; let QL = 0, fast = 0, sobe = 4; function quali() { pr = Math.max(.6, PR0 * .86 ** Math.max(0, QL - 1)); const n = QL > 3 ? 1024 : 2048; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
+const PR0 = pr; let QL = 0, fast = 0, sobe = 4, aquece = 0, qEst = ''; function quali() { pr = Math.max(.6, PR0 * .86 ** Math.max(0, QL - 1)); const n = QL > 3 ? 1024 : 2048; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (G.test) return; const dt = clamp(raw, .001, .05);
-  if (document.hasFocus() && G.time > 4) { // baixa a qualidade só se o jogo pesar de verdade; volta a subir quando sobra folga
-    if (raw > .024 && raw < .3) { fast = 0; if (QL < 5 && ++slowN > 50) { slowN = 0; QL++; quali(); } } else { slowN = Math.max(0, slowN - .5); if (QL && sobe > 0 && raw < .0185 && ++fast > 900) { fast = 0; sobe--; QL--; quali(); } }
+  aquece = document.hasFocus() && G.state === qEst ? aquece + clamp(raw, 0, .1) : 0; qEst = G.state;
+  if (aquece > 6) { // baixa a qualidade só se o jogo pesar de verdade; volta a subir quando sobra folga
+    if (raw > .024 && raw < .3) { fast = 0; if (QL < 5 && ++slowN > 140) { slowN = 0; aquece = 2; QL++; quali(); } } else { slowN = Math.max(0, slowN - 1); if (QL && sobe > 0 && raw < .0185 && ++fast > 420) { fast = 0; sobe--; QL--; quali(); } }
   }
   if (G.state !== 'pause' || !G.drawn) update(G.state === 'pause' ? 0.0001 : dt); G.drawn = G.state === 'pause'; draw();
 }
-window.sussurro = { get gt() { return gt; }, cfg, sun, CICLO, giraCiclo, portasA, grades, Snd, N, entrar, abrirMulti, rede, sair, get hero() { return hero; }, get P() { return P; }, HEROIS, pickHero, analisar, habilidade, eat, G, W, keys, mouse, foes, gun, hands, cam, vcam, vs, scene, ren, update, draw, fire, reload, inspect, begin, coisas, juntas, pede, criar, usar, empunha, pegar, soltar, congela, ferramenta, FE, MN, MU, TIPOS, hora, chao, piso, portas, voar, gramas, fis, foesN: novoFoe, esvazia, mira, sairCarro };
+window.sussurro = { get QL() { return QL; }, get gt() { return gt; }, cfg, sun, CICLO, giraCiclo, portasA, grades, Snd, N, entrar, abrirMulti, rede, sair, get hero() { return hero; }, get P() { return P; }, HEROIS, pickHero, analisar, habilidade, eat, G, W, keys, mouse, foes, gun, hands, cam, vcam, vs, scene, ren, update, draw, fire, reload, inspect, begin, coisas, juntas, pede, criar, usar, empunha, pegar, soltar, congela, ferramenta, FE, MN, MU, TIPOS, hora, chao, piso, portas, voar, gramas, fis, foesN: novoFoe, esvazia, mira, sairCarro };
 toMenu(); $('load').remove(); requestAnimationFrame(frame);
