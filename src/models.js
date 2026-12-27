@@ -450,7 +450,7 @@ function cabos(hd, Q, H, L) { // cabelo de cabos: saem de uma régua de conector
 }
 function buildHero(gun, hands, cup, spoon, V) {
   const cloth = fabric(12, .14, .78, .25), shell = shellMat(), R = { ghosts: [] }, root = R.root = new T.Group(); root.scale.setScalar(.01);
-  const B0 = 1, nv = V.id === 'nevoa', vid = V.mod || V.id, X = CORPO[vid]; R.V = V; R.face = novoRosto(); root.scale.setScalar(.01 * V.alt);
+  const B0 = 1, vid = V.mod || V.id, nv = vid === 'nevoa', X = CORPO[vid]; R.V = V; R.face = novoRosto(); root.scale.setScalar(.01 * V.alt);
   const mk = (ps, m, r, par, k = B0) => { if (k !== 1) for (const p of ps) { p.r1 *= k; p.r2 *= k; if (p.h) p.h = p.h.map(v => v * k); } const o = new T.Mesh(organic(ps, r), m); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
   const { suit: U, rub: Q, shell: H, lime: L, cob: C, coral: O } = V.c, put = (d, par, x, y, z, ry = Math.PI, rx = 0) => { d.position.set(x, y, z); d.rotation.set(rx, ry, 0, 'YXZ'); par.add(d); return d; };
   const hip = R.hip = new T.Group(); hip.position.y = 91; root.add(hip); const mn = nv ? mk : () => { }, ctx = { mk, cloth, shell, U, Q, H, L, C, O, R, hip }; X?.quadril(ctx); R.legG = new T.Group(); R.legG.scale.set(V.lw, V.ll, V.lw); hip.add(R.legG);
@@ -474,14 +474,14 @@ function buildHero(gun, hands, cup, spoon, V) {
     box([0, 31, 11.4], [10, 12, 3], 2.4, H, .1), box([-3.6, 31, 14.8], [5, 9, 1.6], 1.2, Q, .05), cap([6, 21, 15.6], [6, 38, 15.6], 2.9, 2.9, L, .05), box([6, 29.5, 15.6], [3.4, .9, 3.4], .5, Q, .05), box([6, 40.6, 15.6], [1.4, 1.6, 1.4], .5, Q, .05), cap([6, 42, 15.6], [9, 46, 6], .7, .7, C, .3),
     ...[...Array(10)].map((_, i) => { const a = -.9 + i * .56 + Math.PI / 2 + .9 - 1.6 + .5, q = t => [Math.cos(t) * 8.6, 49.5 + Math.sin(t) * 1.7, Math.sin(t) * 7.6 + .8]; return cap(q(a), q(a + .56), 1.9, 1.9, H, .4); })], shell, .72, up);
   ctx.up = up; X?.tronco(ctx); if (nv) mk([cap([-18.6, 43.5, .4], [-21, 38, .4], 7.6, 7.4, H, 1), box([-24, 37.5, .4], [5, 5.6, 6], 2.6, H, 1), box([-22, 31.4, .4], [6.4, 1, 6.2], .8, C, .05)], shell, .7, up);
-  if (V.id === 'nevoa') mk([cap([18.4, 43, .4], [20.4, 39.4, .4], 6.7, 6.4, Q, 1), box([23, 42, .4], [2.4, 3, 3.6], 1.4, L, .3)], shell, .7, up);
+  if (vid === 'nevoa') mk([cap([18.4, 43, .4], [20.4, 39.4, .4], 6.7, 6.4, Q, 1), box([23, 42, .4], [2.4, 3, 3.6], 1.4, L, .3)], shell, .7, up);
   if (nv) { const f = (g, w, h) => { g.fillStyle = V.id === 'eco' ? COR.osso : COR.petro; g.font = `600 150px ${FONT}`; g.fillText(V.nome.toLowerCase(), 6, 150, w - 12); }; put(print(6.4, 2, f), up, -6.3, 36, -10 - 2.56 * B0); put(print(7, 2.2, f), up, -3.6, 33, 14.8 + 1.68 * B0, 0); }
   /* cabeça: uma silhueta por personagem */
   const hd = R.head = new T.Group(); hd.position.set(0, 55 * V.th, -1); up.add(hd); R.ant = new T.Group(); hd.add(R.ant);
   const tela = () => new T.MeshPhysicalMaterial({ color: 0x050608, roughness: .1, clearcoat: 1, emissive: 0xffffff, emissiveMap: R.face.tex, emissiveIntensity: 1.3, side: T.DoubleSide }), PR = new T.MeshStandardMaterial({ color: 0x10171b, roughness: .4, side: T.DoubleSide }), corL = new T.MeshStandardMaterial({ color: L, roughness: .4 });
   const vis = (r, t0, t1, ph, m, y = 11.6, z = -.6) => { const a = Math.PI / 180, o = mesh(new T.SphereGeometry(r, 48, 16, (270 - ph) * a, ph * 2 * a, t0 * a, (t1 - t0) * a), m, 0, y, z); hd.add(o); return o; }, disco = (r, h, m, x, y, z) => { const e = cyl(r, h, m, x, y, z, 32); e.rotation.set(0, 0, Math.PI / 2); hd.add(e); return e; };
   const pesc = cap([0, 0, 1], [0, 4, 1], 5.4, 5.8, Q, 1);
-  if (V.id === 'nevoa') { // capacete redondo e cabelo de cabos
+  if (vid === 'nevoa') { // capacete redondo e cabelo de cabos
     mk([cap([0, 11.4, .8], [0, 13, .4], 9.7, 9.9, H, 1), box([0, 13, 5.6], [7.4, 7.6, 6.4], 4.5, H, 2), box([0, 3.6, -3.6], [6, 3.6, 6.6], 2.6, Q, .4), box([0, 1.9, -9.4], [3.2, 1.2, 1.5], .7, H, .1), pesc], shell, .5, hd, 1);
     vis(10.55, 60, 119, 76, PR); vis(10.95, 65, 111, 68, tela()); for (const q of [-1, 1]) disco(2.9, 1.5, q < 0 ? corL : M.dark, q * 10.2, 11, 1);
     const hl = new T.Group(); hl.position.set(0, 14, 4); hl.rotation.x = -.5; hl.add(mesh(new T.TorusGeometry(17, .32, 10, 90).rotateX(Math.PI / 2), M.cromo)); hd.add(hl); const bal = cabos(hd, Q, H, L); R.tick = (t, ab, dt) => { const up1 = R.upper.rotation, mv = Math.min(1.6, P.spd / 4.4); bal(dt, -.1 - mv * .3 - up1.x * .8 - R.head.rotation.x * .9 + Math.sin(P.stride * 2) * .07 * mv + Math.sin(t * 1.3) * .025, -hv.leanZ * 1.6 - R.head.rotation.y * .25 + Math.sin(P.stride) * .1 * mv + Math.sin(t * .9) * .03); hl.rotation.z = Math.sin(t * .8) * .08 + hv.leanZ; hl.position.y = 14 + Math.sin(t * 1.4) * .7; };
@@ -519,16 +519,16 @@ function buildHero(gun, hands, cup, spoon, V) {
   const ghost = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // na 1ª pessoa o tronco some, mas projeta sombra
   R.fant = ghost; R.setGhost = on => { if (R.gh === on) return; R.gh = on; R.ghosts.forEach(([m, mat]) => { m.material = on ? ghost : mat; }); R.rib.forEach(r => r.mesh.visible = !on); };
   /* fitas soltas nas costas (Verlet) */
-    R.rib = (nv ? [[-5, .062, 11], [3.4, .04, 14]] : V.id === 'fio' ? [[0, .014, 27]] : []).map(([x, wd, n], k) => { const geo = new T.BufferGeometry(), pos = new Float32Array(n * 6), uv = [], ix = []; for (let i = 0; i < n; i++) { uv.push(0, 1 - i / (n - 1), 1, 1 - i / (n - 1)); if (i < n - 1) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: nv && !k ? O : L, side: T.DoubleSide, roughness: .55 })); m.frustumCulled = false; m.castShadow = true; return { mesh: m, geo, pos, n, x, wd, p: null, o: null }; });
+    R.rib = (nv ? [[-5, .062, 11], [3.4, .04, 14]] : V.id === 'fio' ? [[0, .014, 27]] : vid === 'maid' ? [[-3, .06, 10, 8, 14.6, .24], [3, .06, 9, 8, 14.6, .24]] : []).map(([x, wd, n, y, z, longe = .17], k) => { const geo = new T.BufferGeometry(), pos = new Float32Array(n * 6), uv = [], ix = []; for (let i = 0; i < n; i++) { uv.push(0, 1 - i / (n - 1), 1, 1 - i / (n - 1)); if (i < n - 1) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(ix); const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: vid === 'maid' ? 0xf1f2ee : nv && !k ? O : L, side: T.DoubleSide, roughness: .55 })); m.frustumCulled = false; m.castShadow = true; return { mesh: m, geo, pos, n, x, wd, y, z, longe, p: null, o: null }; });
   return R;
 }
 const _r = V3();
 function ribbons(dt, t) {
   hero.root.getWorldQuaternion(_q); const right = V3(1, 0, 0).applyQuaternion(_q), back = V3(0, 0, 1).applyQuaternion(_q), h = Math.min(dt, .033);
   for (const r of hero.rib) {
-    hero.upper.localToWorld(_r.set(r.x, r.n > 20 ? 30 : 42, r.n > 20 ? 19 : 14.4)); if (!r.p || r.p[0].distanceTo(_r) > 1.5) { r.p = Array.from({ length: r.n }, (_, i) => _r.clone().addScaledVector(back, i * .02).add(V3(0, -i * .05, 0))); r.o = r.p.map(v => v.clone()); }
+    hero.upper.localToWorld(_r.set(r.x, r.y ?? (r.n > 20 ? 30 : 42), r.z ?? (r.n > 20 ? 19 : 14.4))); if (!r.p || r.p[0].distanceTo(_r) > 1.5) { r.p = Array.from({ length: r.n }, (_, i) => _r.clone().addScaledVector(back, i * .02).add(V3(0, -i * .05, 0))); r.o = r.p.map(v => v.clone()); }
     r.p[0].copy(_r); for (let i = 1; i < r.n; i++) { const p = r.p[i], o = r.o[i], w = Math.sin(t * 2.6 + i * .55 + r.x) * .9 + Math.sin(t * 5.1 + i * .9) * .4; const vx = (p.x - o.x) * .965, vy = (p.y - o.y) * .965, vz = (p.z - o.z) * .965; o.copy(p); p.x += vx + (back.x * 1.7 + right.x * w + .9) * h * h; p.y += vy + (-5.2 + w * .8) * h * h; p.z += vz + (back.z * 1.7 + right.z * w) * h * h; }
-    for (let k = 0; k < 5; k++) for (let i = 1; i < r.n; i++) { const a = r.p[i - 1], b = r.p[i]; _r.copy(b).sub(a); const d = _r.length() || 1e-4, e = (d - .062) / d; if (i === 1) b.addScaledVector(_r, -e); else { a.addScaledVector(_r, e * .5); b.addScaledVector(_r, -e * .5); } const bd = _d.copy(b).sub(hero.root.position), z = bd.dot(back); if (z < .17 && b.y > hero.root.position.y + .3) b.addScaledVector(back, .17 - z); if (b.y < .02) b.y = .02; }
+    for (let k = 0; k < 5; k++) for (let i = 1; i < r.n; i++) { const a = r.p[i - 1], b = r.p[i]; _r.copy(b).sub(a); const d = _r.length() || 1e-4, e = (d - .062) / d; if (i === 1) b.addScaledVector(_r, -e); else { a.addScaledVector(_r, e * .5); b.addScaledVector(_r, -e * .5); } const bd = _d.copy(b).sub(hero.root.position), z = bd.dot(back); if (z < r.longe && b.y > hero.root.position.y + .3) b.addScaledVector(back, r.longe - z); if (b.y < .02) b.y = .02; }
     for (let i = 0; i < r.n; i++) { const p = r.p[i], w = r.wd * (.5 + .1 * Math.sin(i)); r.pos.set([p.x - right.x * w, p.y, p.z - right.z * w, p.x + right.x * w, p.y, p.z + right.z * w], i * 6); }
     r.geo.attributes.position.needsUpdate = true; r.geo.computeVertexNormals();
   }
