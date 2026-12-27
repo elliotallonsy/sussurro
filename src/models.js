@@ -280,15 +280,15 @@ const K = { glove: 0xc9cfd0, palm: 0x8e999c, armor: 0xc9cfd0, seam: 0x6f7b7f, sl
 const luvas = []; // materiais tingidos conforme o personagem
 const finger = (p, r) => { // três falanges, ponta em couro e placa na articulação
   const o = [cap(p[0], p[1], r * 1.08, r, K.glove, .3), cap(p[1], p[2], r, r * .94, K.glove, .3), cap(p[2], p[3], r * .94, r * .82, K.palm, .3)];
-  const c = [0, 1, 2].map(i => lerp(p[0][i], p[1][i], .5)); o.push(cap(p[1].map((v, i) => lerp(v, p[0][i], .12)), p[1].map((v, i) => lerp(v, p[2][i], .12)), r * 1.12, r * 1.12, K.seam, .1));
+  const c = [0, 1, 2].map(i => lerp(p[0][i], p[1][i], .5)); o.push(cap(p[1].map((v, i) => lerp(v, p[0][i], .12)), p[1].map((v, i) => lerp(v, p[2][i], .12)), r * 1.06, r * 1.06, K.seam, .25));
   return o;
 };
 const palmOf = (mcps, wrist, col) => mcps.map(m => cap(m, wrist, 1.25, 2, col, 1));
-const knuckles = (mcps, d) => mcps.map(m => cap(m.map((v, i) => v + d[i]), m.map((v, i) => v + d[i] * 1.0 + (i === 2 ? 1.1 : 0)), .85, .75, K.palm, .35));
+const knuckles = (mcps, d) => mcps.map(m => cap(m.map((v, i) => v + d[i]), m.map((v, i) => v + d[i] * 1.0 + (i === 2 ? 1.1 : 0)), .7, .6, K.palm, .8));
 function forearm(w, e, stripe) {
   const L = Math.hypot(...w.map((v, i) => e[i] - v)), at = d => w.map((v, i) => v + (e[i] - v) * d / L);
   return [cap(w, at(3.2), 2.35, 2.6, K.glove, .6), cap(at(2.2), at(3), 2.85, 2.85, K.seam, .15), cap(at(4), at(5.6), 3.1, 3.2, K.cuff, .2),
-    cap(at(5.2), at(L), 3.2, 4.7, K.sleeve, .3, .08), cap(at(9.5).map((v, i) => v + (i === 1 ? .9 : 0)), at(L - 9).map((v, i) => v + (i === 1 ? .9 : 0)), 3.45, 4.35, K.armor, .06), cap(at(12), at(13), 4.25, 4.3, stripe ? K.wine : K.coral, .06), cap(at(14.2), at(14.7), 4.28, 4.3, K.cuff, .05)];
+    cap(at(5.2), at(L), 3, 4.1, K.sleeve, .3, .08), cap(at(9.5).map((v, i) => v + (i === 1 ? .9 : 0)), at(L - 9).map((v, i) => v + (i === 1 ? .9 : 0)), 3.2, 3.85, K.armor, .06), cap(at(12), at(13), 3.8, 3.85, stripe ? K.wine : K.coral, .06), cap(at(14.2), at(14.7), 3.85, 3.9, K.cuff, .05)];
 }
 function buildHands() {
   const fab = fabric(26, .12, .62, .5), sl = fabric(14, .06, .55, .5), H = {}; luvas.push(fab, sl);
@@ -297,22 +297,22 @@ function buildHands() {
   const RM = [[2.9, -5.7, 5.2], [3, -7.5, 5.8], [2.8, -9.2, 6.3]], RW = [1.5, -7, 14];
   const right = [...palmOf([[2.8, -4.1, 5.4], ...RM], RW, K.glove), cap([2.4, -4.6, 6.6], [-.3, -4.3, 8.5], 1.3, 1.25, K.palm, .9), cap([-.3, -4.3, 8.5], [-2.1, -3.5, 5.6], 1.3, 1.05, K.palm, .6), cap([-2.1, -3.5, 5.6], [-2.5, -2.9, 2.6], 1, .92, K.glove, .3), cap([-2.5, -2.9, 2.6], [-2.35, -2.8, .3], .92, .78, K.palm, .3), cap([-.3, -5, 9], RW, 1.6, 2, K.palm, 1),
     ...finger([RM[0], [2.8, -6.8, .9], [.4, -7.15, .2], [-1.9, -7.1, 1.9]], .93), ...finger([RM[1], [2.8, -8.7, 1.5], [.4, -8.95, .8], [-1.9, -8.8, 2.5]], .92), ...finger([RM[2], [2.6, -10.4, 2.2], [.4, -10.65, 1.5], [-1.6, -10.4, 3]], .82),
-    ...knuckles([[2.8, -4.1, 5.4], ...RM], [.75, 0, -.2])];
+    ...knuckles([[2.8, -4.1, 5.4], ...RM], [.4, 0, -.2])];
   H.right = new T.Group(); H.rightHand = put(right, fab); H.right.add(H.rightHand);
   H.index = new T.Group(); H.index.position.set(2.7, -3.7, .8);
   H.index.add(put([cap([.1, -.3, 4.4], [0, 0, 0], 1, .88, K.glove, .3), cap([0, 0, 0], [-.7, -.6, -3], .86, .8, K.glove, .3), cap([-.7, -.6, -3], [-2.6, -.75, -4.15], .78, .68, K.palm, .3), cap([.1, 0, .3], [-.05, -.05, -.3], .97, .97, K.seam, .1)], fab, .24)); H.right.add(H.index);
   H.rightArm = put(forearm(RW, [11, -17, 42]), sl, .42); H.right.add(H.rightArm);
   /* esquerda A: apoio sobre a direita */
-  const LM = [[-3.9, -6.2, 2.2], [-4.2, -7.9, 3], [-4.1, -9.6, 3.9], [-3.8, -11.1, 4.8]], LW = [-4.8, -8.8, 12.5];
+  const LM = [[-3.9, -6.2, 2.2], [-4.2, -7.9, 3], [-4.1, -9.6, 3.9], [-3.8, -10.8, 4.8]], LW = [-4.8, -8.8, 12.5];
   const wrapF = (m, y, z, x, r) => finger([m, [-2.9, y, z], [.8, y - .3, z - .55], [3.7, y - .2, z + 1.3]], r);
   const gripL = [...palmOf(LM, LW, K.glove), cap([-3.4, -8.4, 5], [-3.6, -8.6, 10], 1.9, 2, K.palm, 1), cap([-4.2, -7, 9], [-3.9, -5, 4.6], 1.6, 1.2, K.palm, .8), cap([-3.9, -5, 4.6], [-3, -4.35, .4], 1.12, .96, K.glove, .3), cap([-3, -4.35, .4], [-2.2, -3.7, -2.7], .95, .78, K.palm, .3),
-    ...wrapF(LM[0], -7.3, -1.1, 0, .92), ...wrapF(LM[1], -9.1, -.5, 0, .93), ...wrapF(LM[2], -10.8, .2, 0, .9), ...wrapF(LM[3], -12.3, 1, 0, .8), ...knuckles(LM, [-.8, 0, -.4])];
+    ...wrapF(LM[0], -7.3, -1.1, 0, .92), ...wrapF(LM[1], -9.1, -.5, 0, .93), ...wrapF(LM[2], -10.8, .2, 0, .9), ...wrapF(LM[3], -11.7, .9, 0, .8), ...knuckles(LM, [-.4, 0, -.4])];
   H.left = new T.Group(); H.gripL = new T.Group(); H.left.add(H.gripL); H.gripHand = put(gripL, fab); H.gripL.add(H.gripHand);
   const LE = [-17, -22, 38]; H.gripArm = put(forearm(LW, LE, true), sl, .42); H.gripL.add(H.gripArm);
   /* esquerda B: segura carregador / silenciador (origem no centro do objeto) */
   const HM = [[-2.9, -2.4, -.6], [-3.1, -4.1, -.2], [-3, -5.8, .3], [-2.7, -7.3, .8]], HW = [-4.8, -10.5, 7.5];
   const holdF = (m, r) => finger([m, [-2.3, m[1] + .3, -3], [.5, m[1] + .3, -3.4], [2.2, m[1] + .2, -1.2]], r);
-  const hold = [...palmOf(HM, HW, K.glove), cap([-2.9, -5, 1.5], [-3.6, -8, 5], 1.7, 1.9, K.palm, 1), cap([-3.4, -7, 4.6], [-2.2, -4, 3.5], 1.5, 1.15, K.palm, .8), cap([-2.2, -4, 3.5], [.2, -2.5, 3], 1.05, .92, K.glove, .3), cap([.2, -2.5, 3], [1.9, -1.4, 2.2], .9, .75, K.palm, .3), ...holdF(HM[0], .92), ...holdF(HM[1], .93), ...holdF(HM[2], .9), ...holdF(HM[3], .8), ...knuckles(HM, [-.8, 0, -.4])];
+  const hold = [...palmOf(HM, HW, K.glove), cap([-2.9, -5, 1.5], [-3.6, -8, 5], 1.7, 1.9, K.palm, 1), cap([-3.4, -7, 4.6], [-2.2, -4, 3.5], 1.5, 1.15, K.palm, .8), cap([-2.2, -4, 3.5], [.2, -2.5, 3], 1.05, .92, K.glove, .3), cap([.2, -2.5, 3], [1.9, -1.4, 2.2], .9, .75, K.palm, .3), ...holdF(HM[0], .92), ...holdF(HM[1], .93), ...holdF(HM[2], .9), ...holdF(HM[3], .8), ...knuckles(HM, [-.4, 0, -.4])];
   H.hold = new T.Group(); H.holdHand = put(hold, fab); H.hold.add(H.holdHand, put(forearm(HW, [-15, -31, 28], true), sl, .42)); H.hold.visible = false;
   /* relógio no pulso esquerdo */
   const w = buildWatch(), d = V3(LE[0] - LW[0], LE[1] - LW[1], LE[2] - LW[2]).normalize();
@@ -323,12 +323,12 @@ function buildHands() {
 const CUPW = [-6.2, -9.5, 7.5];
 const SPW = [2.6, -15, -2.4]; // pulso da mão da colher
 function buildSpoon() { // pinça de três dedos: polegar ao lado, indicador por cima, médio por baixo; concha em +Y, aberta para +Z
-  const g = new T.Group(), D = [[[1.3, -7.2, .2], [2.4, -3.4, 2.3], [1.5, -1.1, 1.95], [.2, .75, .88]], [[2.7, -7.6, -1.3], [3.3, -3, -1], [1.75, -.5, -1.4], [.12, .7, -.9]], [[3.7, -8.4, -2.9], [4.3, -4.2, -3], [2.6, -1.7, -2.9], [.8, -.9, -2.2]], [[4.5, -9.4, -4.4], [5, -6.2, -4.7], [3.4, -4, -4.4], [1.7, -3, -3.6]]], MC = D.map(d => d[0]);
-  const ps = [...MC.map(m => cap(m, [SPW[0], SPW[1] + 1.5, SPW[2]], 1.12, 1.75, K.glove, 1.1)), cap([.6, -11.2, -2.3], [1.6, -13.4, -2.4], 1.35, 1.7, K.palm, 1), cap([.6, -11.2, -2.3], [-1.5, -6.9, -1.3], 1.4, 1.08, K.palm, .7), cap([-1.5, -6.9, -1.3], [-2, -3.4, -.1], 1.05, .95, K.glove, .35), cap([-2, -3.4, -.1], [-.92, -.9, .5], .95, .82, K.palm, .3), cap([.4, -9, -2.6], [2.6, -9.6, -3.2], 1.5, 1.5, K.palm, 1.2), ...D.flatMap((d, k) => finger(d, [.9, .92, .88, .76][k]))];
+  const g = new T.Group(), D = [[[1.35, -7.2, .3], [1.75, -3.5, 1.95], [1.05, -1.3, 1.75], [.15, .6, 1]], [[2.75, -7.4, -1.2], [3.1, -3.6, -1.55], [1.5, -1.55, -1.75], [.1, -.15, -1.02]], [[3.75, -8.2, -2.6], [4, -4.9, -3.5], [2.1, -3.2, -3.75], [.45, -3.55, -2.55]], [[4.45, -9.2, -3.9], [4.6, -6.6, -4.9], [2.95, -5.4, -5.1], [1.5, -5.7, -4.1]]], MC = D.map(d => d[0]);
+  const ps = [...MC.map(m => cap(m, [SPW[0], SPW[1] + 1.5, SPW[2]], 1.12, 1.75, K.glove, 1.1)), cap([.6, -11.2, -2.3], [1.6, -13.4, -2.4], 1.35, 1.7, K.palm, 1), cap([.6, -11.2, -2.3], [-1.45, -6.7, -1], 1.4, 1.08, K.palm, .7), cap([-1.45, -6.7, -1], [-1.95, -3.2, 0], 1.05, .95, K.glove, .35), cap([-1.95, -3.2, 0], [-1, -.7, .25], .95, .82, K.palm, .3), cap([.4, -9, -2.6], [2.6, -9.6, -3.2], 1.5, 1.5, K.palm, 1.2), ...D.flatMap((d, k) => finger(d, [.9, .92, .88, .76][k]))];
   g.add(new T.Mesh(organic(ps, .26), luvas[0]), new T.Mesh(organic(forearm(SPW, [SPW[0] + 3, SPW[1] - 29, SPW[2] - 6]), .42), luvas[1]));
-  const aco = new T.MeshStandardMaterial({ color: 0xdfe6e8, metalness: 1, roughness: .16, side: T.DoubleSide }); g.add(new T.Mesh(organic([cap([0, -8.5, .35], [0, -2, 0], .42, .26, 0xffffff, .2), cap([0, -2, 0], [0, 4.7, .1], .26, .22, 0xffffff, .2)], .1), aco));
-  const co = mesh(new T.SphereGeometry(1, 30, 14, 0, 6.2832, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2), aco, 0, 7, .35); co.scale.set(1.7, 2.5, .95); g.add(co);
-  g.bite = new T.Group(); g.bite.position.set(0, 7, .5); const bo = mesh(new T.SphereGeometry(1.25, 22, 16), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .5, clearcoat: .4 })); bo.scale.set(1, 1.3, .7); g.ch = mesh(new T.SphereGeometry(.62, 16, 12), new T.MeshPhysicalMaterial({ color: 0xd3001f, roughness: .15, clearcoat: 1 }), 0, .2, 1); g.bite.add(bo, g.ch); g.bite.visible = false; g.add(g.bite); return g;
+  const aco = new T.MeshStandardMaterial({ color: 0xdfe6e8, metalness: 1, roughness: .16, side: T.DoubleSide }); g.add(new T.Mesh(organic([cap([0, -8.5, .35], [0, -2, 0], .42, .26, 0xffffff, .2), cap([0, -2, 0], [0, 6.2, .1], .26, .22, 0xffffff, .2)], .1), aco));
+  const co = mesh(new T.SphereGeometry(1, 30, 14, 0, 6.2832, Math.PI / 2, Math.PI / 2).rotateX(Math.PI / 2), aco, 0, 8.5, .35); co.scale.set(1.7, 2.5, .95); g.add(co);
+  g.bite = new T.Group(); g.bite.position.set(0, 8.5, .5); const bo = mesh(new T.SphereGeometry(1.25, 22, 16), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .5, clearcoat: .4 })); bo.scale.set(1, 1.3, .7); g.ch = mesh(new T.SphereGeometry(.62, 16, 12), new T.MeshPhysicalMaterial({ color: 0xd3001f, roughness: .15, clearcoat: 1 }), 0, .2, 1); g.bite.add(bo, g.ch); g.bite.visible = false; g.add(g.bite); return g;
 }
 const _x = V3(), _y = V3(), _z = V3(), _m4 = new T.Matrix4();
 function poseSpoon(q, yaw, pit) { // cabo em -Y local; concha mantida para cima no mundo
@@ -336,9 +336,11 @@ function poseSpoon(q, yaw, pit) { // cabo em -Y local; concha mantida para cima 
 }
 function buildCup() { // mão esquerda aberta em volta de um cilindro de 2,65 cm
   const D = 3.6, at = (deg, y, d = D) => [Math.cos(deg * Math.PI / 180) * d, y, Math.sin(deg * Math.PI / 180) * d], ys = [1.3, -.6, -2.5, -4.1], MC = ys.map((y, i) => at(188 - i * 3, y, 4));
-  const ps = [...palmOf(MC, CUPW, K.glove), cap([-4.4, -3, 1.4], [-5.2, -7, 4.6], 1.9, 2, K.palm, 1), cap([-5, -6, 4.6], at(135, -2.4, 4.2), 1.6, 1.2, K.palm, .8), cap(at(135, -2.4, 4.2), at(100, -.6), 1.08, .96, K.glove, .3), cap(at(100, -.6), at(62, .7), .95, .8, K.seam, .3), ...ys.flatMap((y, i) => finger([MC[i], at(238, y + .1, 3.8), at(287, y + .1), at(332, y)], [.94, .95, .92, .82][i])), ...knuckles(MC, [-.8, 0, -.4])];
+  const ps = [...palmOf(MC, CUPW, K.glove), cap([-4.4, -3, 1.4], [-5.2, -7, 4.6], 1.9, 2, K.palm, 1), cap([-5, -6, 4.6], at(135, -2.4, 4.2), 1.6, 1.2, K.palm, .8), cap(at(135, -2.4, 4.2), at(100, -.6), 1.08, .96, K.glove, .3), cap(at(100, -.6), at(62, .7), .95, .8, K.seam, .3), ...ys.flatMap((y, i) => finger([MC[i], at(238, y + .1, 3.8), at(287, y + .1), at(332, y)], [.94, .95, .92, .82][i])), ...knuckles(MC, [-.4, 0, -.4])];
   const g = new T.Group(), hand = new T.Mesh(organic(ps, .28), luvas[0]); g.add(hand, new T.Mesh(organic(forearm(CUPW, [-17, -31, 27], true), .42), luvas[1]));
-  const can = buildCan(), split = buildSplit(); split.position.y = 4.2; g.add(can, split); return { g, hand, can, split };
+  const TF = [[[-3.5, 2.55, .8], [-2.15, 2.95, -2.2], [.6, 3.05, -1.95], [2, 2.9, -.15]], [[-3.75, .9, .6], [-2.35, 1.25, -2.6], [.55, 1.35, -1.95], [1.75, 1.2, -.05]], [[-3.7, -.8, .85], [-2.55, -.35, -2.45], [.35, -.25, -2.1], [1.75, -.2, -.35]], [[-3.45, -2.75, 1.35], [-2.7, -2.95, -1.55], [-.5, -3.2, -1.6], [1.1, -3.15, -.5]]], TM = TF.map(q => q[0]); // três dedos na haste, o mínimo por baixo do pé
+  g.add(hand.mesh2 = new T.Mesh(organic([...palmOf(TM, CUPW, K.glove), cap([-4.1, -3, 1.9], [-5.2, -7, 4.9], 1.7, 1.95, K.palm, 1), cap([-5, -6, 4.8], [-3.2, -.9, 3.5], 1.55, 1.15, K.palm, .8), cap([-3.2, -.9, 3.5], [-1.35, 1.75, 2.25], 1.05, .92, K.glove, .3), cap([-1.35, 1.75, 2.25], [.95, 2.3, 1.5], .9, .78, K.palm, .3), ...TF.flatMap((q, i) => finger(q, [.9, .92, .88, .77][i])), ...knuckles(TM, [-.4, 0, -.35])], .26), luvas[0])); const maoT = hand.mesh2; maoT.visible = false;
+  const can = buildCan(), split = buildSplit(); split.position.y = 4.2; g.add(can, split); return { g, hand, maoT, can, split };
 }
 const watchCv = document.createElement('canvas'); watchCv.width = watchCv.height = 128; const watchTex = new T.CanvasTexture(watchCv); watchTex.colorSpace = T.SRGBColorSpace;
 function buildWatch() {
@@ -512,7 +514,7 @@ function buildHero(gun, hands, cup, spoon, V) {
   const rh = new T.Group(); gp.add(rh); rh.add(hands.rightHand.clone(), hands.index.clone());
   const lh = new T.Group(); gp.add(lh); R.pairs.push([hands.left, lh]); const lg = new T.Group(); lh.add(lg); R.pairs.push([hands.gripL, lg]); lg.add(hands.gripHand.clone());
   const ho = new T.Group(); gp.add(ho); R.pairs.push([hands.hold, ho]); ho.add(hands.holdHand.clone());
-  R.snack = new T.Group(); up.add(R.snack); R.snack.add(cup.hand.clone(), R.can = cup.can.clone(), R.split = cup.split.clone()); R.snack.visible = false;
+  R.snack = new T.Group(); up.add(R.snack); R.snack.add(R.mLata = cup.hand.clone(), R.mTaca = cup.maoT.clone(), R.can = cup.can.clone(), R.split = cup.split.clone()); R.snack.visible = false;
   R.spn = spoon.clone(); R.spn.visible = false; up.add(R.spn);
   R.wr = [0, 1, 2, 3, 4].map(() => new T.Object3D()); R.wr[0].position.set(-4.8, -8.8, 12.5); lg.add(R.wr[0]); R.wr[1].position.set(1.5, -7, 14); rh.add(R.wr[1]); R.wr[2].position.set(-4.8, -10.5, 7.5); ho.add(R.wr[2]); R.wr[3].position.set(...CUPW); R.snack.add(R.wr[3]); R.wr[4].position.set(...SPW); R.spn.add(R.wr[4]);
   up.traverse(m => { if (m.isMesh || m.isInstancedMesh) { m.castShadow = true; R.ghosts.push([m, m.material]); } });
