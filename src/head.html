@@ -55,7 +55,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
   <div id="qL"></div>
   <div id="qM" hidden>
     <p id="mQt"></p>
-    <div class="op"><span>Hora</span><button id="mDia">Dia</button><button id="mTar">Tarde</button><button id="mNoi">Noite</button></div>
+    <div class="op"><span>Luz</span><button id="mCic">Ciclo</button><button id="mDia">Dia</button><button id="mTar">Tarde</button><button id="mNoi">Noite</button></div>
     <div class="op"><span>Gravidade</span><button id="mG1">Normal</button><button id="mG2">Lua</button><button id="mG0">Zero</button></div>
     <div class="op"><span>Dano entre jogadores</span><button id="mPv0">Desligado</button><button id="mPv1">Ligado</button></div>
     <div class="op"><span>Mapa</span><button id="mSv">Salvar</button><button id="mAb">Abrir salvo</button><button id="mLm">Limpar os meus</button><button id="mLt">Limpar tudo</button></div>
@@ -94,7 +94,7 @@ label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:cen
 </style>
 <section class="panel" id="menu"><div>
   <h1>Sussurro</h1>
-  <p>Um campo aberto, um menu cheio de coisas e nenhum objetivo. Crie, monte, exploda e chame os amigos.</p>
+  <p>Uma plataforma acima das nuvens, um menu cheio de coisas e nenhum objetivo. Crie, monte, exploda e chame os amigos.</p>
   <div id="herois" role="group" aria-label="Personagem"></div><p id="hinfo"></p>
   <div class="row"><button class="main" id="go">Jogar</button><button id="mul">Multijogador</button><button id="ana">Analisar personagem</button></div>
   <details><summary>Controles</summary><dl class="keys"><dt>W A S D</dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt>Shift</dt><dd>correr</dd><dt>Espaço</dt><dd>pular, escalar</dd><dt>C</dt><dd>agachar, deslizar</dd><dt>F</dt><dd>voar</dd><dt>Q</dt><dd>criar objetos</dd><dt>B</dt><dd>repetir o último</dd><dt>Z</dt><dd>desfazer</dd><dt>E</dt><dd>entrar, ligar</dd><dt>1 2 3</dt><dd>trocar arma</dd><dt>Botão esq.</dt><dd>usar</dd><dt>Botão dir.</dt><dd>mirar, congelar</dd><dt>Roda</dt><dd>aproximar objeto</dd><dt>E + mouse</dt><dd>girar objeto</dd><dt>R</dt><dd>recarregar, descongelar</dd><dt>G</dt><dd>habilidade</dd><dt>4</dt><dd>beber Zumbido</dd><dt>5</dt><dd>banana split</dd><dt>T</dt><dd>examinar pistola</dd><dt>V</dt><dd>3ª pessoa</dd><dt>Esc</dt><dd>pausar</dd></dl></details>
@@ -123,7 +123,7 @@ label{display:grid;grid-template-columns:140px 1fr 44px;gap:12px;align-items:cen
   <div class="abas" role="group" aria-label="Seções"><button id="tAj">Ajustes</button><button id="tAr">Personalizar arma</button></div>
   <div id="pAj">
   <label>Sensibilidade<input id="cSens" type="range" min=".2" max="3" step=".05" data-c="sens"><output></output></label>
-  <label>Campo de visão<input id="cFov" type="range" min="65" max="105" step="1" data-c="fov"><output></output></label>
+  <label>Campo de visão<input id="cFov" type="range" min="55" max="105" step="1" data-c="fov"><output></output></label>
   <label>Volume<input id="cVol" type="range" min="0" max="1" step=".05" data-c="vol"><output></output></label>
   <label>Balanço da câmera<input id="cBob" type="range" min="0" max="1" step=".05" data-c="bob"><output></output></label>
   </div>

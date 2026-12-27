@@ -1,6 +1,6 @@
 /* Ligação direta entre navegadores (WebRTC). Quem cria a sala repassa os estados; se sair, outro assume o repasse. */
 (() => {
-  const EU = Array.from(crypto.getRandomValues(new Uint8Array(8)), v => v.toString(36).padStart(2, '0')).join('').slice(0, 16), PRE = 'sussurro-fps-v3-', ops = () => ({ debug: 0, ...(window.__peerOps || {}) }), dorme = ms => new Promise(r => setTimeout(r, ms)); let seq = 0;
+  const EU = Array.from(crypto.getRandomValues(new Uint8Array(8)), v => v.toString(36).padStart(2, '0')).join('').slice(0, 16), PRE = 'sussurro-fps-v4-', ops = () => ({ debug: 0, ...(window.__peerOps || {}) }), dorme = ms => new Promise(r => setTimeout(r, ms)); let seq = 0;
   const erro = (code, texto) => Object.assign(new Error(texto), { code, texto }), SERV = 'Não alcancei o servidor que apresenta os jogadores. Confira a internet e tente de novo.';
   const eu0 = p => ({ peer: EU, sameTab: true, isMe: true, kind: 'viewer', guest: false, by: null, presence: p, updatedAt: Date.now() });
   async function sala(nome, criar) {
