@@ -1,0 +1,37 @@
+/* Ligação direta entre navegadores (WebRTC). Quem cria a sala repassa os estados; se sair, outro assume o repasse. */
+(() => {
+  const EU = Array.from(crypto.getRandomValues(new Uint8Array(8)), v => v.toString(36).padStart(2, '0')).join('').slice(0, 16), PRE = 'sussurro-fps-v1-', ops = () => ({ debug: 0, ...(window.__peerOps || {}) }), dorme = ms => new Promise(r => setTimeout(r, ms)); let seq = 0;
+  const erro = (code, texto) => Object.assign(new Error(texto), { code, texto }), SERV = 'Não alcancei o servidor que apresenta os jogadores. Confira a internet e tente de novo.';
+  const eu0 = p => ({ peer: EU, sameTab: true, isMe: true, kind: 'viewer', guest: false, by: null, presence: p, updatedAt: Date.now() });
+  async function sala(nome, criar) {
+    const alvo = PRE + nome, gente = new Map(), visto = new Map(), ult = new Map(), L = new Set(), ligs = new Map(); let meu = {}, pj = null, cn = null, chefe = false, chefeId = '', fim = false, trocando = false;
+    const foto = () => [eu0(meu), ...gente.values()], avisa = c => { const q = { peers: foto(), joined: [], left: [], updated: [], ...c }; for (const [f] of [...L]) { try { f(q); } catch (e) { console.error(e); } } };
+    const manda = (c, m) => { try { if (c.open && !(c.dataChannel?.bufferedAmount > 65536)) c.send(m); } catch { } }, pacote = () => ({ t: 'p', id: EU, s: ++seq, d: meu, c: chefe ? 1 : 0 });
+    const some = id => { const o = gente.get(id); gente.delete(id); visto.delete(id); ult.delete(id); if (o) avisa({ left: [o] }); };
+    const espalha = () => { if (fim) return; const m = pacote(); if (chefe) for (const c of ligs.values()) manda(c, m); else if (cn) manda(cn, m); };
+    const chega = m => { if (typeof m.id !== 'string' || m.id === EU || m.id.length > 20 || !m.d || typeof m.d !== 'object' || typeof m.s !== 'number' || (!gente.has(m.id) && gente.size >= 7)) return false; visto.set(m.id, Date.now()); if (m.s <= (ult.get(m.id) || 0)) return false; ult.set(m.id, m.s); const n = !gente.has(m.id), o = { peer: m.id, sameTab: false, isMe: false, kind: 'viewer', guest: true, by: null, presence: m.d, updatedAt: Date.now() }; gente.set(m.id, o); avisa(n ? { joined: [o] } : { updated: [o] }); return true; };
+    const recebe = c => { // só no repassador
+      let id = null; c.on('open', () => { if (ligs.size >= 7) { manda(c, { t: 'cheia' }); setTimeout(() => c.close(), 500); } });
+      c.on('data', m => { if (!m || typeof m !== 'object' || fim) return; if (m.t === 'x') { c.close(); return; } if (m.t !== 'p' || typeof m.id !== 'string') return; if (!id) { if (ligs.size >= 7 || m.id === EU) return; id = m.id; ligs.get(id)?.close(); ligs.set(id, c); manda(c, pacote()); for (const o of gente.values()) if (o.peer !== id) manda(c, { t: 'p', id: o.peer, s: ult.get(o.peer), d: o.presence }); } if (m.id !== id) return; if (chega(m)) for (const [k, q] of ligs) if (k !== id) manda(q, { t: 'p', id, s: m.s, d: m.d }); });
+      const cai = () => { if (!id || ligs.get(id) !== c) return; ligs.delete(id); some(id); for (const q of ligs.values()) manda(q, { t: 'x', id }); }; c.on('close', cai); c.on('error', cai);
+    };
+    const abre = () => new Promise((ok, no) => { const p = new Peer(alvo, ops()); let pronto = false; const t = setTimeout(() => { p.destroy(); no(erro('rede', SERV)); }, 12000); p.on('open', () => { if (pronto) return; pronto = true; clearTimeout(t); pj = p; chefe = true; chefeId = EU; cn = null; p.on('connection', recebe); ok(); }); p.on('disconnected', () => { if (pronto) setTimeout(() => { if (!fim && !p.destroyed && p.disconnected) p.reconnect(); }, 2000); }); p.on('error', e => { if (pronto) return; clearTimeout(t); p.destroy(); no(e.type === 'unavailable-id' ? erro('ocupada', 'Esse código já está em uso. Crie a sala de novo.') : erro('rede', SERV)); }); });
+    const liga = () => new Promise((ok, no) => {
+      const p = new Peer('sf1-' + EU + '-' + Math.random().toString(36).slice(2, 8), ops()); let achou = false, pronto = false; const falha = e => { if (pronto) return; pronto = true; clearTimeout(t); p.destroy(); no(e); }, t = setTimeout(() => falha(achou ? erro('rota', 'Achei a sala, mas as duas redes não deixaram a ligação passar. Tente outra rede, como o 4G do celular.') : erro('rede', SERV)), 15000);
+      p.on('error', e => falha(e.type === 'peer-unavailable' ? erro('vazia', 'Não achei essa sala. Confira o código e se quem criou ainda está nela.') : erro('rede', SERV)));
+      p.on('open', () => { if (achou || pronto) return; achou = true; const c = p.connect(alvo, { reliable: false, serialization: 'json' }); c.on('open', () => { manda(c, pacote()); }); c.on('data', m => { if (!m || typeof m !== 'object' || fim) return; if (m.t === 'cheia') { falha(erro('cheia', 'Essa sala já tem 8 pessoas.')); return; } if (!pronto && m.t === 'p') { pronto = true; clearTimeout(t); pj = p; cn = c; chefe = false; ok(); } if (m.t === 'p') { if (m.c && typeof m.id === 'string') chefeId = m.id; visto.set('#', Date.now()); chega(m); } else if (m.t === 'x' && typeof m.id === 'string') { if (m.id === chefeId && pronto) perdeu(); else some(m.id); } }); const cai = () => { if (pronto && cn === c) perdeu(); }; c.on('close', cai); c.on('error', cai); });
+    });
+    async function perdeu() { // quem repassava saiu
+      if (fim || trocando || chefe) return; trocando = true; const velho = pj; cn = null; pj = null; velho?.destroy(); some(chefeId); const vez = [EU, ...gente.keys()].sort().indexOf(EU);
+      for (let i = 0; i < 14 && !fim; i++) { await dorme(i || vez ? 1200 : 200); if (fim) return; for (const k of gente.keys()) visto.set(k, Date.now()); try { await (vez === 0 || i > 5 + vez ? abre() : liga()); trocando = false; if (fim) pj?.destroy(); else espalha(); return; } catch { } }
+      trocando = false; if (!fim) { encerra(); for (const [, e] of [...L]) e?.(erro('upstream_error', 'A sala caiu.')); L.clear(); }
+    }
+    const encerra = () => { fim = true; clearInterval(pulso); const p = pj; if (chefe) for (const c of ligs.values()) manda(c, { t: 'x', id: EU }); else if (cn) manda(cn, { t: 'x', id: EU }); setTimeout(() => p?.destroy(), 150); };
+    const pulso = setInterval(() => { if (trocando) return; espalha(); const a = Date.now(); if (chefe) { for (const [k, v] of [...visto]) if (k !== '#' && a - v > 12000) { const c = ligs.get(k); ligs.delete(k); c?.close(); some(k); for (const q of ligs.values()) manda(q, { t: 'x', id: k }); } } else if (cn && a - (visto.get('#') || a) > 12000) perdeu(); }, 1000);
+    try { await (criar ? abre() : liga()); } catch (e) { fim = true; clearInterval(pulso); throw e; }
+    addEventListener('pagehide', () => { if (!fim) encerra(); });
+    return { name: nome, peers: foto, connected: () => !fim && !trocando, onConnection: () => () => { }, emit: async () => { }, on: () => () => { }, presence: async p => { if (fim) return; meu = { ...meu }; for (const k in p) if (p[k] === null) delete meu[k]; else meu[k] = p[k]; espalha(); }, onPeers: (f, e) => { const r = [f, e]; L.add(r); queueMicrotask(() => { if (L.has(r)) f({ peers: foto(), joined: foto(), left: [], updated: [] }); }); return () => L.delete(r); }, leave: async () => { if (!fim) { L.clear(); encerra(); } } };
+  }
+  const saguao = { peers: () => [eu0({})], presence: async () => { }, onPeers: f => { queueMicrotask(() => f({ peers: [eu0({})], joined: [], left: [], updated: [] })); return () => { }; }, join: (n, criar) => sala(n, criar) };
+  window.claude = { use: async n => n === 'room' ? saguao : null };
+})();
