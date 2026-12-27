@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cfg = Object.assign({ sens: 1, fov: 66, vol: .7, bob: calm ? 0 : 1, skin: 0, hero: 0, cores: null, charm: 1 }, store.get()); if (!cfg.v5) { cfg.v5 = 1; if (cfg.fov === 78) cfg.fov = 66; } // 78 era o padrão antigo, aberto demais
 const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = .86; ren.autoClear = false;
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(cfg.fov, 1, .06, 1400), vs = new T.Scene(), vcam = new T.PerspectiveCamera(50, 1, .01, 5);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(cfg.fov, 1, .1, 1400), vs = new T.Scene(), vcam = new T.PerspectiveCamera(50, 1, .01, 5);
 cam.rotation.order = 'YXZ'; scene.add(cam); scene.fog = new T.Fog(0xffffff, 90, 620);
 const txt = (g, c, w, px, t, x, y, m) => { g.fillStyle = c; g.font = `${w} ${px}px ${FONT}`; g.fillText(t, x, y, m); };
 
