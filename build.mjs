@@ -1,6 +1,6 @@
 // Junta src/ e sons/ num único index.html, com three.js, Rapier e PeerJS embutidos.
 import fs from 'node:fs'; import { build } from 'esbuild';
-const le = f => fs.readFileSync(f, 'utf8'), s = le('src/head.html') + ['models', 'loki', 'base', 'plataforma', 'coisas', 'game'].map(f => le(`src/${f}.js`)).join('') + '</script>\n</body>\n</html>\n';
+const le = f => fs.readFileSync(f, 'utf8'), s = le('src/head.html') + ['models', 'novos', 'base', 'plataforma', 'coisas', 'game'].map(f => le(`src/${f}.js`)).join('') + '</script>\n</body>\n</html>\n';
 const T = '<script type="module">\n', i = s.indexOf(T), j = s.lastIndexOf('</script>'), js = s.slice(i + T.length, j);
 const r = await build({ stdin: { contents: js, resolveDir: '.' }, bundle: true, minify: true, format: 'esm', charset: 'utf8', write: false });
 const esc = t => t.replace(/<\/(script)/gi, '<\\/$1'), peer = le('node_modules/peerjs/dist/peerjs.min.js').replace(/\/\/# sourceMappingURL.*/, '');
