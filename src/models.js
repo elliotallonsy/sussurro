@@ -11,18 +11,23 @@ const box = (p, h, r, c, k = .15) => ({ p, h, r1: r, r2: r, c, k, w: 0 });
 
 function primDist(p, x, y, z) {
   if (p.h) {
-    const qx = Math.abs(x - p.p[0]) - p.h[0] + p.r1, qy = Math.abs(y - p.p[1]) - p.h[1] + p.r1, qz = Math.abs(z - p.p[2]) - p.h[2] + p.r1;
+    let X = x - p.p[0], Y = y - p.p[1], Z = z - p.p[2], hx = p.h[0], hz = p.h[2]; const m = p.m; // chapa: girada, curva e afunilada
+    if (m) { const a = X, b = Y; X = m[0] * a + m[1] * b + m[2] * Z; Y = m[3] * a + m[4] * b + m[5] * Z; Z = m[6] * a + m[7] * b + m[8] * Z; }
+    if (p.cu) Z -= X * X / (2 * p.cu); if (p.cv) Z -= Y * Y / (2 * p.cv); if (p.ta) hx *= 1 + p.ta * clamp(Y / p.h[1], -1, 1); if (p.tz) hz *= 1 + p.tz * clamp(Y / p.h[1], -1, 1);
+    const qx = Math.abs(X) - hx + p.r1, qy = Math.abs(Y) - p.h[1] + p.r1, qz = Math.abs(Z) - hz + p.r1;
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - p.r1;
   }
+  if (p.t) { const X = x - p.t[0], Y = y - p.t[1], Z = z - p.t[2], m = p.m, a = m[0] * X + m[1] * Y + m[2] * Z, b = m[3] * X + m[4] * Y + m[5] * Z, c = m[6] * X + m[7] * Y + m[8] * Z; return Math.hypot(Math.hypot(a, c) - p.R, b) - p.r1; }
   const [ax, ay, az] = p.a, bx = p.b[0] - ax, by = p.b[1] - ay, bz = p.b[2] - az;
   const px = x - ax, py = y - ay, pz = z - az, L = bx * bx + by * by + bz * bz;
   const t = L ? clamp((px * bx + py * by + pz * bz) / L, 0, 1) : 0;
+  if (p.disco) { const l = Math.sqrt(L), u = (px * bx + py * by + pz * bz) / l, h = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - u * u)), a = h - p.r1 + .3, b = Math.abs(u - l / 2) - l / 2 + .3; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - .3; }
   let r = lerp(p.r1, p.r2, t);
   if (p.w) { const l = t * Math.sqrt(L); r += p.w * (Math.sin(l * 1.25 + Math.sin(x * .7 + z * .6) * 1.4) * .6 + Math.sin(l * .55 + y * .5 + z * .35) * .5); }
   return Math.hypot(px - bx * t, py - by * t, pz - bz * t) - r;
 }
 const smin = (a, b, k) => { if (a - b > k) return b; if (b - a > k) return a; const h = .5 + .5 * (b - a) / k; return lerp(b, a, h) - k * h * (1 - h); };
-function field(ps, x, y, z) { let d = 1e3; for (const p of ps) d = smin(d, primDist(p, x, y, z), p.k); return d; }
+function field(ps, x, y, z) { let d = 1e3; for (const p of ps) d = p.neg ? -smin(-d, primDist(p, x, y, z), p.k) : smin(d, primDist(p, x, y, z), p.k); return d; }
 
 const _geo = new Map(); // a mesma peça não é calculada duas vezes
 function organic(ps, res) { const k = res + JSON.stringify(ps, (q, v) => q === 'lo' || q === 'hi' ? undefined : v); if (!_geo.has(k)) _geo.set(k, organico(ps, res)); return _geo.get(k); }
@@ -32,6 +37,7 @@ function organico(ps, res) {
     p.lo = []; p.hi = [];
     for (let i = 0; i < 3; i++) {
       const R = Math.max(p.r1, p.r2) + p.w * 1.2;
+      if (p.t || p.h && (p.m || p.cu || p.cv || p.ta || p.tz)) { const q = p.t || p.p, u = p.t ? p.R + p.r1 : Math.hypot(p.h[0] * (1 + Math.abs(p.ta || 0)), p.h[1], p.h[2] * (1 + Math.abs(p.tz || 0)) + (p.cu ? p.h[0] ** 2 / 2 / Math.abs(p.cu) : 0) + (p.cv ? p.h[1] ** 2 / 2 / Math.abs(p.cv) : 0)); p.lo[i] = q[i] - u; p.hi[i] = q[i] + u; if (!p.neg) { mn[i] = Math.min(mn[i], p.lo[i] - m); mx[i] = Math.max(mx[i], p.hi[i] + m); } continue; }
       p.lo[i] = p.h ? p.p[i] - p.h[i] : Math.min(p.a[i], p.b[i]) - R;
       p.hi[i] = p.h ? p.p[i] + p.h[i] : Math.max(p.a[i], p.b[i]) + R;
       mn[i] = Math.min(mn[i], p.lo[i] - m); mx[i] = Math.max(mx[i], p.hi[i] + m);
@@ -42,7 +48,7 @@ function organico(ps, res) {
   for (const p of ps) {
     const e = res * 2 + p.k, lo = p.lo.map((v, i) => Math.max(0, Math.floor((v - e - mn[i]) / res))), hi = p.hi.map((v, i) => Math.min(n[i] - 1, Math.ceil((v + e - mn[i]) / res)));
     for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0], i = x + y * S[1] + z * S[2]; x <= hi[0]; x++, i++)
-      g[i] = smin(g[i], primDist(p, mn[0] + x * res, mn[1] + y * res, mn[2] + z * res), p.k);
+      { const d = primDist(p, mn[0] + x * res, mn[1] + y * res, mn[2] + z * res); g[i] = p.neg ? -smin(-g[i], d, p.k) : smin(g[i], d, p.k); }
   }
   const id = new Int32Array(g.length).fill(-1), pos = [], idx = [], c8 = new Float32Array(8);
   for (let z = 0; z < n[2] - 1; z++) for (let y = 0; y < n[1] - 1; y++) for (let x = 0; x < n[0] - 1; x++) {
@@ -74,7 +80,7 @@ function organico(ps, res) {
     let nx = field(f, x + e, y, z) - field(f, x - e, y, z), ny = field(f, x, y + e, z) - field(f, x, y - e, z), nz = field(f, x, y, z + e) - field(f, x, y, z - e);
     const l = Math.hypot(nx, ny, nz) || 1; nor[i * 3] = nx / l; nor[i * 3 + 1] = ny / l; nor[i * 3 + 2] = nz / l;
     let R = 0, G = 0, B = 0, W = 0;
-    for (const p of f) { const w = Math.exp(-Math.max(-2, primDist(p, x, y, z)) * 14 / Math.max(res, .3)); C.set(p.c); R += C.r * w; G += C.g * w; B += C.b * w; W += w; }
+    for (const p of f) { const pd = primDist(p, x, y, z) - (p.m || p.disco ? res * .4 : 0), w = p.neg ? (Math.abs(pd) < res * .8 ? 1e40 : 0) : Math.exp(-Math.max(-2, pd) * 14 / Math.max(res, .3)); C.set(p.c); R += C.r * w; G += C.g * w; B += C.b * w; W += w; }
     col[i * 3] = R / W; col[i * 3 + 1] = G / W; col[i * 3 + 2] = B / W;
   }
   const geo = new T.BufferGeometry();
@@ -452,7 +458,7 @@ function cabos(hd, Q, H, L) { // cabelo de cabos: saem de uma régua de conector
 }
 /* de longe (ou em primeira pessoa) o corpo usa a malha leve; de perto ela é refinada aos poucos, sem travar o quadro */
 function nitidez(h, alta, ms = 5) { if (!alta) { if (h.nit !== 0) { for (const o of h.lod) o.geometry = o.lo; h.nit = 0; } return; } if (h.nit === 1) return; const t = performance.now(); for (const o of h.lod) { if (o.hi && o.geometry === o.hi) continue; const novo = !o.hi; o.geometry = o.hi ||= o.alta(); if (novo && performance.now() - t > ms) { h.nit = .5; return; } } h.nit = 1; }
-function esquece(h, vivos) { const usa = new Set(); for (const v of vivos) for (const o of v.lod) { usa.add(o.lo); if (o.hi) usa.add(o.hi); } for (const [k, g] of _geo) if (!usa.has(g) && h.lod.some(o => o.lo === g || o.hi === g)) { g.dispose(); _geo.delete(k); } h.root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); h.face?.tex.dispose(); }
+function esquece(h, vivos) { const usa = new Set(); for (const v of vivos) for (const o of v.lod) { usa.add(o.lo); if (o.hi) usa.add(o.hi); } for (const [k, g] of _geo) if (!usa.has(g) && h.lod.some(o => o.lo === g || o.hi === g)) { g.dispose(); _geo.delete(k); } h.root.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.meu) { o.geometry.dispose(); o.material.map?.dispose(); o.material.emissiveMap !== h.face?.tex && o.material.emissiveMap?.dispose(); } }); h.face?.tex.dispose(); }
 function buildHero(gun, hands, cup, spoon, V) {
   const cloth = fabric(12, .14, .78, .25), shell = shellMat(), R = { ghosts: [], lod: [] }, root = R.root = new T.Group(); root.scale.setScalar(.01);
   const B0 = 1, vid = V.mod || V.id, nv = vid === 'nevoa', X = CORPO[vid]; R.V = V; R.face = novoRosto(); root.scale.setScalar(.01 * V.alt);
