@@ -682,10 +682,13 @@ function update(dt) {
   }
   cam.updateMatrixWorld(); feixesTodos(); effects(dt); watch(dt); if (G.state === 'play') ui(dt);
 }
-function draw() { ren.clear(); ren.render(scene, cam); if (vs.visible) { ren.clearDepth(); ren.render(vs, vcam); } }
+let qd = 0; function draw() { ren.shadowMap.autoUpdate = false; ren.shadowMap.needsUpdate = G.test || !(qd++ & 1) || !sun.shadow.map; ren.clear(); ren.render(scene, cam); if (vs.visible) { ren.clearDepth(); ren.render(vs, vcam); } }
+const PR0 = pr; let QL = 0, fast = 0, sobe = 4; function quali() { pr = Math.max(.6, PR0 * .86 ** QL); gramas.forEach(m => { m.geometry.instanceCount = m.N0 * [1, .72, .5, .34, .2][QL] | 0; }); const n = QL > 2 ? 1024 : 2048; if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); }
 function frame(t) {
   requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (G.test) return; const dt = clamp(raw, .001, .05);
-  if (raw > .024 && raw < .3 && pr > .65) { if (++slowN > 50) { slowN = 0; pr = Math.max(.65, pr * .84); gramas.forEach(m => { m.geometry.instanceCount = Math.max(m.N0 * .2 | 0, m.geometry.instanceCount * .72 | 0); }); if (pr < 1.1 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } } else slowN = Math.max(0, slowN - .5);
+  if (document.hasFocus() && G.time > 4) { // baixa a qualidade só se o jogo pesar de verdade; volta a subir quando sobra folga
+    if (raw > .024 && raw < .3) { fast = 0; if (QL < 4 && ++slowN > 50) { slowN = 0; QL++; quali(); } } else { slowN = Math.max(0, slowN - .5); if (QL && sobe > 0 && raw < .0185 && ++fast > 900) { fast = 0; sobe--; QL--; quali(); } }
+  }
   if (G.state !== 'pause' || !G.drawn) update(G.state === 'pause' ? 0.0001 : dt); G.drawn = G.state === 'pause'; draw();
 }
 window.sussurro = { N, entrar, abrirMulti, rede, sair, get hero() { return hero; }, get P() { return P; }, HEROIS, pickHero, analisar, habilidade, eat, G, W, keys, mouse, foes, gun, hands, cam, vcam, vs, scene, ren, update, draw, fire, reload, inspect, begin, coisas, juntas, pede, criar, usar, empunha, pegar, soltar, congela, ferramenta, FE, MN, MU, TIPOS, hora, chao, piso, portas, voar, gramas, fis, foesN: novoFoe, esvazia, mira, sairCarro };
