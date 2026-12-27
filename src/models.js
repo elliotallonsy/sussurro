@@ -450,10 +450,13 @@ function cabos(hd, Q, H, L) { // cabelo de cabos: saem de uma régua de conector
   });
   return (dt, ax, az) => { const h = Math.min(dt, .03); G.forEach((o, i) => { const k = 60 - i % 2 * 14; o.vx += (-(o.x - ax) * k - o.vx * 6) * h; o.vz += (-(o.z - az) * k - o.vz * 6) * h; o.x += o.vx * h; o.z += o.vz * h; o.g.rotation.set(clamp(o.x, -.9, .16), 0, clamp(o.z, -.5, .5)); }); };
 }
+/* de longe (ou em primeira pessoa) o corpo usa a malha leve; de perto ela é refinada aos poucos, sem travar o quadro */
+function nitidez(h, alta, ms = 5) { if (!alta) { if (h.nit !== 0) { for (const o of h.lod) o.geometry = o.lo; h.nit = 0; } return; } if (h.nit === 1) return; const t = performance.now(); for (const o of h.lod) { if (o.hi && o.geometry === o.hi) continue; const novo = !o.hi; o.geometry = o.hi ||= o.alta(); if (novo && performance.now() - t > ms) { h.nit = .5; return; } } h.nit = 1; }
+function esquece(h, vivos) { const usa = new Set(); for (const v of vivos) for (const o of v.lod) { usa.add(o.lo); if (o.hi) usa.add(o.hi); } for (const [k, g] of _geo) if (!usa.has(g) && h.lod.some(o => o.lo === g || o.hi === g)) { g.dispose(); _geo.delete(k); } h.root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); h.face?.tex.dispose(); }
 function buildHero(gun, hands, cup, spoon, V) {
-  const cloth = fabric(12, .14, .78, .25), shell = shellMat(), R = { ghosts: [] }, root = R.root = new T.Group(); root.scale.setScalar(.01);
+  const cloth = fabric(12, .14, .78, .25), shell = shellMat(), R = { ghosts: [], lod: [] }, root = R.root = new T.Group(); root.scale.setScalar(.01);
   const B0 = 1, vid = V.mod || V.id, nv = vid === 'nevoa', X = CORPO[vid]; R.V = V; R.face = novoRosto(); root.scale.setScalar(.01 * V.alt);
-  const mk = (ps, m, r, par, k = B0) => { if (k !== 1) for (const p of ps) { p.r1 *= k; p.r2 *= k; if (p.h) p.h = p.h.map(v => v * k); } const o = new T.Mesh(organic(ps, r), m); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
+  const mk = (ps, m, r, par, k = B0) => { if (k !== 1) for (const p of ps) { p.r1 *= k; p.r2 *= k; if (p.h) p.h = p.h.map(v => v * k); } const lo = organic(ps, r * 1.9), o = new T.Mesh(lo.index.count > 60 ? lo : organic(ps, r), m); o.lo = o.geometry; o.alta = () => organic(ps, r); R.lod.push(o); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
   const { suit: U, rub: Q, shell: H, lime: L, cob: C, coral: O } = V.c, put = (d, par, x, y, z, ry = Math.PI, rx = 0) => { d.position.set(x, y, z); d.rotation.set(rx, ry, 0, 'YXZ'); par.add(d); return d; };
   const hip = R.hip = new T.Group(); hip.position.y = 91; root.add(hip); const mn = nv ? mk : () => { }, ctx = { mk, cloth, shell, U, Q, H, L, C, O, R, hip }; X?.quadril(ctx); R.legG = new T.Group(); R.legG.scale.set(V.lw, V.ll, V.lw); hip.add(R.legG);
   mn([cap([-5.6, 0, 0], [5.6, 0, 0], 9.4, 9.4, U, 2), cap([-7.6, -4, .8], [-8.4, -8, 0], 8.7, 8.2, U, 3), cap([7.6, -4, .8], [8.4, -8, 0], 8.7, 8.2, U, 3), cap([-5, 1, 4], [5, 1, 4], 8, 8, U, 3)], cloth, 1, hip);
