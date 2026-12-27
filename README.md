@@ -1,6 +1,6 @@
 # Sussurro
 
-Sandbox de navegador para jogar entre amigos: uma ilha aberta, física de verdade e um menu cheio de coisas para criar, soldar, pintar, dirigir e explodir.
+Sandbox de navegador para jogar entre amigos: um campo aberto e plano, física de verdade e um menu cheio de coisas para criar, soldar, pintar, dirigir e explodir.
 
 Jogar: https://elliotallonsy.github.io/sussurro/
 
@@ -12,7 +12,7 @@ Um cria a sala e passa o código de 4 letras; os outros digitam o código e entr
 
 - `src/head.html`: página, estilos e menus
 - `src/models.js`: modelos 3D
-- `src/mundo.js`: ilha, grama, água, céu e construções
+- `src/mundo.js`: campo, grama, céu e construções
 - `src/coisas.js`: catálogo de objetos do menu
 - `src/game.js`: jogador, armas, vigias, sandbox, interface e multijogador
 - `src/p2p.js`: conexão entre os jogadores
