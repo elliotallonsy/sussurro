@@ -1,7 +1,7 @@
 /* ============ 6. BASE DO MUNDO: cena, física, céu e peças de construção ============ */
 await RAPIER.init();
 const $ = id => document.getElementById(id), cv = $('view'), hud = $('ov'), hx = hud.getContext('2d');
-const store = { get() { try { return JSON.parse(localStorage.getItem('sussurro') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('sussurro', JSON.stringify(o)); } catch { } } };
+const store = { get() { try { return JSON.parse(localStorage.getItem('sussurro') || '{}'); } catch { return {}; } }, set(o) { if (DEMO) o = { ...o, hero: HERO0 }; try { localStorage.setItem('sussurro', JSON.stringify(o)); } catch { } } };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cfg = Object.assign({ sens: 1, fov: 66, vol: .7, bob: calm ? 0 : 1, skin: 0, hero: 0, cores: null, charm: 1 }, store.get()); if (!cfg.v5) { cfg.v5 = 1; if (cfg.fov === 78) cfg.fov = 66; } // 78 era o padrão antigo, aberto demais
 const ren = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
